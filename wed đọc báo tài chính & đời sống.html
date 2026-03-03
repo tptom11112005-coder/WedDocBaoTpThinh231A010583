@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forest News - Tài Chính & Đời Sống</title>
+    <style>
+        :root {
+            --red-main: #e31a27;
+            --gold: #ffc107;
+            --bg-body: #f4f7f6;
+            --white: #ffffff;
+            --dark: #1a1a1a;
+            --forest-img: url('https://images.pexels.com');
+        }
+
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: var(--bg-body); color: #333; scroll-behavior: smooth; }
+
+        /* 1. HEADER & MENU */
+        header {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), var(--forest-img);
+            background-size: cover; background-position: center;
+            height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;
+        }
+
+        nav { 
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); 
+            border-bottom: 2px solid var(--red-main); position: sticky; top: 0; z-index: 1000;
+        }
+        .main-menu { list-style: none; display: flex; justify-content: center; margin: 0; padding: 0; overflow-x: auto; }
+        .main-menu a { 
+            display: block; padding: 15px 20px; color: #333; text-decoration: none; 
+            font-weight: bold; text-transform: uppercase; font-size: 13px; cursor: pointer;
+        }
+        .main-menu a:hover, .main-menu a.active { color: var(--red-main); background: #fff5f5; }
+
+        /* 2. BẢNG GIÁ VÀNG BẠC NHẢY SỐ */
+        .finance-widget {
+            max-width: 850px; margin: 20px auto; background: var(--white); 
+            padding: 20px; border-radius: 12px; border-top: 4px solid var(--gold);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; text-align: center; }
+        .price-val { font-size: 24px; font-weight: bold; margin: 5px 0; transition: 0.5s; }
+        .up { color: #28a745; } .down { color: #dc3545; }
+
+        /* 3. TIN TỨC THU GỌN (ACCORDION) */
+        .container { max-width: 850px; margin: 0 auto; padding: 0 20px; min-height: 500px; }
+        .news-card { background: var(--white); border-radius: 10px; overflow: hidden; margin-bottom: 12px; border: 1px solid #eee; transition: 0.3s; }
+        
+        .card-header { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; gap: 15px; }
+        .card-header:hover { background: #f9f9f9; }
+        .card-header img { width: 250px; height: 200px; object-fit: cover; border-radius: 4px; }
+        .card-header h2 { margin: 0; font-size: 20px; flex: 1; line-height: 1.4; }
+
+        .card-content { max-height: 0; overflow: hidden; transition: all 0.5s cubic-bezier(0, 1, 0, 1); background: #fdfdfd; }
+        .card-content.open { max-height: 1500px; padding: 20px; border-top: 1px solid #eee; }
+        .full-img { width: 100%; border-radius: 8px; margin-bottom: 15px; }
+        .badge { background: var(--red-main); color: white; padding: 2px 8px; border-radius: 3px; font-size: 10px; margin-bottom: 8px; display: inline-block; }
+
+        /* 4. FOOTER */
+        footer { background: var(--dark); color: #bbb; padding: 40px 20px; margin-top: 50px; font-size: 14px; }
+        .footer-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+        .footer-col h4 { color: #fff; margin-bottom: 15px; border-left: 3px solid var(--red-main); padding-left: 10px; }
+        .footer-bottom { text-align: center; border-top: 1px solid #333; margin-top: 30px; padding-top: 20px; }
+
+        @media (max-width: 600px) { .main-menu { justify-content: flex-start; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 style="margin:0; letter-spacing:3px;">FOREST NEWS</h1>
+        <p>Tin tức Tài chính & Đời sống</p>
+    </header>
+
+    <nav>
+        <ul class="main-menu">
+            <li><a onclick="filterNews('all')" class="active">Trang chủ</a></li>
+            <li><a onclick="filterNews('tin-nong')">Tin nóng</a></li>
+            <li><a onclick="filterNews('tai-chinh')">Tài chính</a></li>
+            <li><a onclick="filterNews('doi-song')">Đời sống</a></li>
+            <li><a onclick="filterNews('so-hoa')">Số hóa</a></li>
+        </ul>
+    </nav>
+
+    <!-- Bảng giá nhảy số trực tuyến -->
+    <div class="finance-widget">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <strong style="color:var(--red-main)">● TRỰC TUYẾN</strong>
+            <small id="clock" style="color:#888"></small>
+        </div>
+        <div class="price-grid">
+            <div>
+                <div style="font-size: 11px; color:#777">VÀNG SJC (Tr/Lượng)</div>
+                <div id="gold-val" class="price-val up">82.45</div>
+                <div style="font-size: 12px; color: green">▲ 0.4%</div>
+            </div>
+            <div>
+                <div style="font-size: 11px; color:#777">BẠC TG (USD/Oz)</div>
+                <div id="silver-val" class="price-val up">28.12</div>
+                <div style="font-size: 12px; color: green">▲ 1.2%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="news-feed">
+        <!-- Bài 1: Tài chính -->
+        <article class="news-card" data-category="tai-chinh">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh vàng.jpg">
+                <h2>Mang nhíp vàng đi kiểm tra, người đàn ông sốc nặng khi bán được 100 triệu đồng</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tài chính</span>
+                <img src="ảnh vàng.jpg" class="full-img">
+                <p>Người đàn ông vô cùng ngạc nhiên khi chiếc nhíp mà mình mua 30 năm trước bán được với giá 100 triệu đồng.
+Namo, chủ cửa hàng Namo Baan Chang Thong Phet Thong & Jewelry ở Ban Tha Lan, Tambon Roeng Rang, Amphoe Sao Hai, tỉnh Saraburi, Thái Lan, đã đăng tải một clip trên TikTok (@bussabongsomphamit) cho thấy một phát hiện thú vị.</p>
+
+<p>Clip tiết lộ chiếc nhíp vàng cổ này đã được một người đàn ông mua cách đây 30 năm. Khi ông quyết định bán nó, giá trị đã tăng gấp 12 lần.Chiếc nhíp vàng nói trên được chủ nhân mua với giá hơn 10.000 baht (8,3 triệu đồng). Trên nhíp có khắc mã cho thấy độ tinh khiết 90%. Tuy nhiên, khi kiểm tra, người ta phát hiện hàm lượng vàng chỉ là 85,06%, trong khi tỷ lệ sau khi nấu chảy là 84,07%. Sau khi nấu chảy, thỏi vàng nặng 36,22 g.</p>
+
+<p>Chiếc nhíp có thể được bán với giá hơn 120.000 baht (100 triệu đồng), nghĩa là giá trị của nó đã tăng gấp 12 lần, khiến cư dân mạng kinh ngạc khi một chiếc nhíp lại có thể đạt được mức giá cao đến vậy.</p>
+
+<p>Sau khi clip được đăng tải, nhiều cư dân mạng đã để lại bình luận tỏ ra bất ngờ. Một số người thậm chí còn thắc mắc không biết người bán dùng chiếc nhíp này để làm gì.</p>
+
+<p>Người quay đoạn clip sau đó giải thích rằng khách hàng nói họ dùng chiếc nhíp để nhặt tem, cho thấy họ là một người sưu tập tem chính hiệu và nó khó có khả năng sử dụng cho mục đích khác. </p>
+            </div>
+        </article>
+            <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh lính.png">
+                <h2>Phương Tây tiết lộ nhiệm vụ mới đáng sợ của Wagner ở Châu Âu</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh lính.png" class="full-img">
+                <p>Các nguồn tình báo phương Tây cáo buộc rằng những tuyển mộ viên và nhà tuyên truyền từng làm việc cho công ty quân sự tư nhân (PMC) Wagner của Nga đã trở thành kênh chủ chốt cho các hoạt động phá hoại do Nga tổ chức tại châu Âu - tờ Financial Times cho biết. Tình trạng của nhóm tác chiến Wagner vẫn chưa rõ ràng kể từ tháng 6/2023, khi cuộc nổi dậy bất thành chống lại bộ chỉ huy cấp cao của quân đội Nga dẫn đến các biện pháp trấn áp và cái chết của người sáng lập Yevgeny Prigozhin.
+
+<p>Tuy nhiên, các quan chức tình báo phương Tây cáo buộc các tuyển mộ viên của Wagner - những người trước đây chuyên thuyết phục nam thanh niên ở các vùng sâu vùng xa của Nga tham chiến tại Ukraine - nay đã nhận nhiệm vụ mới: tuyển mộ những người châu Âu dễ tổn thương về kinh tế để thực hiện các hành vi bạo lực trên lãnh thổ NATO.</p>
+
+<p>Tình báo quân sự Nga “đang sử dụng những nguồn lực nhân sự sẵn có” - một quan chức tình báo phương Tây nói, ám chỉ mạng lưới Wagner.</p>
+
+<p>ình báo Nga đã trở nên rất tích cực trong việc tìm kiếm các “đặc vụ dùng một lần” tại châu Âu nhằm gieo rắc hỗn loạn.</p>
+
+<p>Phương Tây cho rằng trong hai năm qua, Nga đã mở rộng chiến dịch gây bất ổn và phá hoại trên khắp châu Âu, với mục tiêu làm suy yếu quyết tâm của các nước phương Tây trong việc ủng hộ Ukraine và kích động bất ổn xã hội.</p>
+
+<p>Tuy nhiên, sau khi phải đối mặt với sự sụt giảm đáng kể số lượng điệp viên bí mật tại châu Âu do hàng loạt vụ trục xuất ngoại giao khỏi các thủ đô EU, giới lãnh đạo tình báo Moscow ngày càng dựa vào các trung gian để thực hiện nhiệm vụ.</p>
+
+<p>Theo các quan chức tình báo châu Âu có ảnh hưởng, những người được tuyển mộ thường hành động vì tiền, và nhiều người trong số họ bị gạt ra bên lề xã hội, đôi khi thiếu mục tiêu hoặc phương hướng trong cuộc sống.</p>
+
+<p>“Wagner có sẵn một mạng lưới tuyên truyền viên và tuyển mộ viên biết nói ngôn ngữ của họ” - một quan chức châu Âu cho biết.</p>
+
+<p>Trong khi đó, FSB thường dựa vào các mạng lưới tội phạm và cộng đồng kiều dân mà họ đã xây dựng quan hệ tại khu vực lân cận Nga, nhưng các kênh này kém hiệu quả hơn trong việc tuyển mộ quy mô lớn.</p>
+
+<p> và những người ủng hộ tổ chức này vốn đã có sự hiện diện đáng kể trên mạng xã hội hướng tới người Nga, điều này tương đối dễ dàng được chuyển đổi thành hoạt động mang tính quốc tế hơn.</p>
+
+<p>Vai trò của mạng lưới Wagner trong chiến dịch phá hoại của Nga đã nằm trong tầm giám sát chặt chẽ của các cơ quan tình báo và an ninh châu Âu ngay từ đầu. Chẳng hạn, các tài khoản mạng xã hội do Wagner điều hành đã tuyển mộ một nhóm công dân Anh vào cuối năm 2023.</p>
+
+<p>Sau vụ việc này, các cơ quan châu Âu dần phác họa được một bức tranh về mạng lưới “chiến binh dùng một lần” của Wagner rộng lớn hơn nhiều trên khắp châu Âu.</p>
+
+<P>Dù vậy, các cơ quan an ninh cũng có ít nhất một lợi thế: những gì tình báo Nga đạt được về quy mô và chi phí khi sử dụng các trung gian như Wagner để tuyển mộ những kẻ phá hoại nghiệp dư, họ lại đánh mất về năng lực và tính bí mật. Cho đến nay, số vụ tấn công bị ngăn chặn nhiều hơn số vụ thành công.</P>
+
+<p>Trước đó, tại Ba Lan, các bản án đối với những công dân Nga vận động người khác gia nhập nhóm Wagner đã được giữ nguyên.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh lính 2.jpeg">
+                <h2>Chuyên gia CIA 'bóc mẽ' kế hoạch của châu Âu đối với Ukraine</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh lính 2.jpeg" class="full-img">
+                <p>Châu Âu sẽ không thể cung cấp các đảm bảo an ninh cho Ukraine mà Nga sẽ đồng ý trong một thỏa thuận hòa bình, cựu chuyên gia phân tích CIA Larry Johnson cho biết trên YouTube. "NATO có thể đưa ra một điều gì đó kiểu như, 'Được rồi, chúng tôi hứa rằng châu Âu sẽ đứng về phía các bạn,' như một sự đảm bảo an ninh cho Ukraine. Nhưng châu Âu không có một đội quân sẵn sàng chiến đấu. Họ đang tự lừa dối mình. Họ nghĩ rằng họ có thể tập hợp lực lượng đủ sức chống lại Nga," ông nhận xét.
+Đồng thời, Johnson nhấn mạnh rằng châu Âu đơn giản là không có khả năng cung cấp cho Ukraine những đảm bảo có thể làm hài lòng Nga.
+"Thực tế là quân đội mà NATO tạo ra ở Ukraine là lực lượng quân sự mạnh nhất châu Âu, ngoại trừ Mỹ và Thổ Nhĩ Kỳ. Vì vậy, họ đã từng cố gắng sử dụng chiêu bài này. Nhưng không thành công. Do đó, Nga chắc chắn sẽ không chấp nhận kế hoạch đảm bảo an ninh mà châu Âu đề xuất," chuyên gia giải thích. 
+Trước đó ngày 14/2, Tổng thống Ukraine Zelensky cho biết ông cần một khung thời gian cụ thể để cung cấp các đảm bảo an ninh khi ký kết thỏa thuận hòa bình cuối cùng với Nga.
+Trước đó, tờ Politico đã đưa tin rằng EU đang chuẩn bị một kế hoạch 5 điểm để cấp cho Kiev tư cách thành viên một phần trong khối sớm nhất là vào năm 2027. Sáng kiến ​​này nhằm mục đích bác bỏ quyền phủ quyết của Hungary, với kỳ vọng rằng Thủ tướng Hungary Viktor Orbán có thể thất bại trong cuộc bầu cử tháng Tư.
+Bộ Ngoại giao Nga trước đó đã tuyên bố rằng bất kỳ kịch bản nào liên quan đến việc triển khai quân đội của các nước thành viên NATO tại Ukraine đều hoàn toàn không thể chấp nhận được đối với Moscow và có nguy cơ dẫn đến leo thang căng thẳng nghiêm trọng.
+Bộ này gọi những tuyên bố từ châu Âu về khả năng gửi một lực lượng liên minh đến quốc gia hậu Xô Viết này là hành động kích động tiếp diễn xung đột.</p>
+            </div>
+        </article>
+
+        <!-- Bài 2: Đời sống -->
+        <article class="news-card" data-category="doi-song">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh người buôn pháo.jpg">
+                <h2>Đốt pháo trái phép ngày Tết bị phạt bao nhiêu tiền?</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Đời sống</span>
+                <img src="ảnh người buôn pháo.jpg" class="full-img">
+                <p> Đốt pháo trái phép dịp Tết có thể bị phạt tiền nặng, thậm chí bị xử lý hình sự theo quy định pháp luật.
+Mỗi dịp Tết Nguyên đán, tình trạng mua bán, sử dụng pháo trái phép vẫn diễn ra ở nhiều nơi, tiềm ẩn nguy cơ mất an toàn và vi phạm pháp luật. Không ít người thắc mắc, đốt pháo trái phép ngày Tết sẽ bị xử phạt bao nhiêu tiền, có bị xử lý hình sự hay không?</p>
+
+<p>Theo quy định hiện hành, việc quản lý, sử dụng pháo được điều chỉnh bởi Nghị định số 137/2020/NĐ-CP của Chính phủ về quản lý, sử dụng pháo. Nghị định này chỉ cho phép cá nhân, tổ chức được sử dụng pháo hoa không gây tiếng nổ trong các dịp lễ, Tết, sinh nhật, cưới hỏi, hội nghị… và phải mua tại các doanh nghiệp được Bộ Quốc phòng cấp phép. Mọi hành vi đốt pháo nổ, pháo tự chế hoặc pháo không rõ nguồn gốc đều bị coi là trái phép. Về mức xử phạt hành chính, theo khoản 2 Điều 11 Nghị định số 144/2021/NĐ-CP của Chính phủ, người có hành vi sử dụng trái phép các loại pháo sẽ bị phạt tiền từ 5 triệu đồng đến 10 triệu đồng, đồng thời bị tịch thu toàn bộ tang vật vi phạm.</p>
+
+<p>Trường hợp mua bán, vận chuyển pháo trái phép nhưng chưa đến mức truy cứu trách nhiệm hình sự, người vi phạm có thể bị phạt tiền từ 10 triệu đồng đến 20 triệu đồng, kèm theo các biện pháp xử lý bổ sung theo quy định.</p>
+
+<p>Đáng lưu ý, nếu hành vi đốt, tàng trữ, vận chuyển hoặc buôn bán pháo nổ trái phép đủ yếu tố cấu thành tội phạm, người vi phạm sẽ bị xử lý hình sự theo Điều 190 hoặc Điều 191 Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017).</p>
+
+<p>Theo đó, người vi phạm có thể bị phạt tiền từ 50 triệu đồng đến 300 triệu đồng hoặc phạt tù từ 6 tháng đến 3 năm; trường hợp phạm tội có tính chất nghiêm trọng, mức phạt tù có thể lên đến 5 năm hoặc cao hơn tùy hành vi và hậu quả gây ra.</p>
+
+<p>Như vậy, trong dịp Tết, người dân cần đặc biệt lưu ý chỉ sử dụng pháo hoa đúng quy định, mua tại các đơn vị được phép và tuyệt đối không đốt pháo nổ trái phép. Việc vi phạm không chỉ bị xử phạt tiền ở mức cao mà còn có thể đối mặt với trách nhiệm hình sự, ảnh hưởng lâu dài đến bản thân và gia đình.</p>
+            </div>
+        </article>
+
+        <!-- Bài 3: Số hóa -->
+        <article class="news-card" data-category="so-hoa">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh game.png">
+                <h2>Nữ "pháp sư" công nghệ ép xung PS5, Xbox và Switch 2 vào một thân xác duy nhất.</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Số hóa</span>
+                <img src="ảnh game.png" class="full-img">
+                <p>Nhưng Tiểu Ninh Tử (XNZ) - một nhà sáng tạo nội dung công nghệ - đã quyết định không chấp nhận sự bất tiện đó. Cô đã trình làng "Ningtendo PXBOX 5", một dự án độ chế điên rồ tích hợp cả ba hệ máy console đời mới nhất vào một thiết bị duy nhất.</p>
+
+<p>Để tạo ra "quái vật" này, XNZ đã phải tháo dỡ hoàn toàn PS5, Xbox Series X và Switch 2, lột bỏ toàn bộ hệ thống tản nhiệt và nguồn điện cồng kềnh nguyên bản. Thay vào đó, cô thiết kế một khung máy hình tam giác độc đáo:</p>
+
+<p>- Tản nhiệt chung: Một quạt làm mát trung tâm duy nhất phục vụ cho cả ba nền tảng.</p>
+
+<P>- Nguồn điện: Sử dụng một bộ nguồn 250W, đủ sức tải vì hệ thống được thiết kế để chỉ chạy một console tại một thời điểm.</P>
+
+<p>- Hi sinh ổ đĩa: Để tiết kiệm diện tích, cả PS5 và Xbox đều được chuyển sang dạng kỹ thuật số (Digital-only), loại bỏ hoàn toàn ổ đĩa quang.</p>
+
+<p>Phần khó nhằn nhất của dự án chính là Nintendo Switch 2. Do đặc thù "lai" giữa máy cầm tay và máy bàn, việc cố định nó vào khung máy chung mà vẫn giữ được tính năng là một bài toán khó.</p>
+
+<p>Giải pháp của XNZ là một lớp vỏ in 3D tùy chỉnh, giữ chặt bo mạch chủ của Switch 2 nhưng vẫn cho phép tháo lắp linh hoạt để chơi ở chế độ cầm tay (handheld) hoặc gắn dock mà không ảnh hưởng đến cấu trúc tổng thể.</p>
+
+<p>Điểm "ăn tiền" nhất của Ningtendo PXBOX 5 là khả năng chuyển đổi mượt mà. Chỉ với một nút bấm vật lý trên đỉnh máy, người chơi có thể chuyển từ giao diện Xbox sang PlayStation hoặc Switch chỉ trong vòng 3 giây mà không cần rút hay cắm lại bất kỳ sợi dây cáp nào. Mặc dù đây chỉ là một bản thử nghiệm và không nhằm mục đích thương mại hóa, dự án của Tiểu Ninh Tử đã chứng minh một điều Khi ranh giới phần cứng bị xóa bỏ bởi sự sáng tạo, trải nghiệm người dùng sẽ được nâng lên một tầm cao mới. Đây là một minh chứng kỹ thuật ấn tượng, phản ánh khát khao của cộng đồng game thủ về một hệ sinh thái thống nhất hơn trong tương lai.</p>
+            </div>
+        </article>
+         <article class="news-card" data-category="doi-song">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh đồ ăn.png">
+                <h2>Những 'cạm bẫy' với người bệnh thận dịp Tết.</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Đời sống</span>
+                <img src="ảnh đồ ăn.png" class="full-img">
+                <p>Chế độ ăn giàu đạm, muối của mâm cỗ Tết cùng kỳ nghỉ dài dễ khiến sức khỏe người bệnh thận rơi vào vòng nguy hiểm.
+TS.BS Nghiêm Trung Dũng, Giám đốc Trung tâm Thận tiết niệu và Lọc máu (Bệnh viện Bạch Mai) cho hay nhiều món ăn quen thuộc ngày Tết có thể trở thành nguy cơ nếu người bệnh thận không kiểm soát tốt chế độ ăn uống.
+Bánh chưng, bánh tét là những thực phẩm giàu năng lượng và chất béo, không có lợi cho người suy thận mạn, đặc biệt khi kèm tăng huyết áp, rối loạn mỡ máu hoặc đái tháo đường. Các món muối chua như dưa hành, củ kiệu chứa hàm lượng muối rất cao, dễ gây tích nước, tăng huyết áp và phù nề.
+Ngoài ra, nhóm thực phẩm chế biến sẵn như giò chả, xúc xích, thịt hộp chứa nhiều muối, chất bảo quản và đạm. Người suy thận chỉ nên ăn ở mức hạn chế, khoảng 100-150g/ngày, thậm chí ít hơn nếu chưa phải lọc máu.
+Một số loại hoa quả giàu kali như chuối, cam, nho, bưởi cũng cần được kiểm soát chặt chẽ. Tăng kali máu là tình trạng cấp cứu nội khoa nguy hiểm, có thể gây loạn nhịp tim và tử vong nhanh chóng. Đặc biệt, người bệnh thận cần tuyệt đối tránh rượu bia và nước ngọt có ga, nhất là những trường hợp suy thận kèm tăng huyết áp, nhằm hạn chế nguy cơ tai biến tim mạch, đột quỵ. Theo bác sĩ Dũng, cá thể hóa dinh dưỡng là yếu tố then chốt trong điều trị bệnh thận, nhất là trong dịp Tết. Với người viêm cầu thận mạn có hội chứng thận hư, cần ăn nhạt hoàn toàn nếu còn phù. Khi hết phù, lượng muối nên duy trì khoảng 2g/ngày (tương đương 2 thìa 5ml nước mắm). Chất béo nên ưu tiên dầu thực vật như dầu đậu nành, oliu, lạc, với lượng 20-25g/ngày. Đạm được bổ sung từ thịt nạc, cá, sữa, ở mức 1,5-2g/kg/ngày.
+Người suy thận mạn chưa lọc máu cần giảm đạm nghiêm ngặt, chỉ khoảng 0,6g/kg thể trọng/ngày. Nguồn năng lượng nên ưu tiên từ tinh bột như đường, mật ong, khoai sọ, miến dong, bột sắn dây. Rau quả nên chọn loại ít đạm như bầu, bí, mướp và các loại quả ít kali như dưa chuột, dưa hấu.
+Đối với bệnh nhân lọc máu chu kỳ, cần kiểm soát lượng nước uống, sao cho cân nặng không tăng quá 2kg giữa hai lần lọc. Người bệnh có thể ăn đạm động vật gần như bình thường, nhưng cần hạn chế thực phẩm giàu phospho như lòng đỏ trứng, phô mai và sữa.
+Bên cạnh chế độ ăn uống, người bệnh thận cần tuân thủ nguyên tắc "3 đúng" trong sinh hoạt hằng ngày. Thứ nhất là uống thuốc đúng giờ, đúng liều, tuyệt đối không tự ý ngừng thuốc dù trong những ngày bận rộn thăm hỏi, chúc Tết. Thứ hai là vận động đúng mức. Người bệnh nên duy trì các hoạt động nhẹ nhàng như đi bộ, yoga; tránh gắng sức, leo núi hoặc mang vác nặng. Cuối cùng là giữ ấm đúng cách. Thời tiết Tết thường lạnh, người bệnh cần mặc đủ ấm, tránh tắm nước lạnh hoặc uống nước đá để phòng nhiễm lạnh, viêm họng - những yếu tố có thể làm bệnh thận nặng hơn.
+Người bệnh cần chủ động sắp xếp lịch tái khám trước hoặc ngay sau Tết để bảo đảm quá trình điều trị không bị gián đoạn. Chú ý cần đến cơ sở y tế gần nhất nếu xuất hiện các dấu hiệu như tiểu ít, phù tăng nhanh; huyết áp tăng cao khó kiểm soát; mệt mỏi nhiều, buồn nôn, đau ngực, khó thở, loạn nhịp tim; sốt hoặc tiểu máu.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh trun.jpg">
+                <h2>Ông Trump tuyên bố sẽ gián tiếp tham gia đàm phán hạt nhân Mỹ - Iran.</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh trun.jpg" class="full-img">
+                <p>Tổng thống Mỹ Donald Trump cho biết sẽ tham gia “một cách gián tiếp” vào các cuộc đàm phán quan trọng giữa Mỹ và Iran về chương trình hạt nhân của Tehran.
+Phát biểu với các phóng viên, ông Trump nhấn mạnh sẽ tham gia vào các cuộc đàm phán giữa Mỹ và Iran, dù là gián tiếp, vì đây là các cuộc làm việc rất quan trọng. Ông cho rằng Tehran không muốn phải đối mặt với những hậu quả nghiêm trọng nếu không đạt được thỏa thuận.</p>
+
+<p>Những phát biểu này được đưa ra trong bối cảnh căng thẳng gia tăng trước thềm đàm phán. Các quan chức Mỹ cho biết Washington đã điều động thêm tàu sân bay thứ hai tới Trung Đông và quân đội đang chuẩn bị cho khả năng tiến hành chiến dịch quân sự kéo dài nếu nỗ lực ngoại giao thất bại.
+Tổng thống Trump cho rằng Iran từng theo đuổi lập trường cứng rắn trong các cuộc đàm phán trước đây, nhưng đã phải chịu tổn thất sau các cuộc không kích của Mỹ nhằm vào các cơ sở hạt nhân của nước này hồi mùa hè năm ngoái. Ông bày tỏ hy vọng Tehran sẽ có cách tiếp cận “hợp lý hơn” trong vòng đàm phán lần này.</p>
+
+<p>Trước đó, các cuộc đàm phán hạt nhân giữa hai nước đã rơi vào bế tắc do yêu cầu của Washington rằng Iran phải chấm dứt việc làm giàu uranium trong nước, điều mà Mỹ coi là con đường dẫn đến phát triển vũ khí hạt nhân. Tuy nhiên, Tehran nhiều lần khẳng định sẽ không từ bỏ quyền làm giàu uranium và chỉ sẵn sàng đàm phán về các hạn chế đối với chương trình hạt nhân để đổi lấy việc dỡ bỏ các lệnh trừng phạt.</p>
+
+<p>Cùng ngày, Ngoại trưởng Iran Abbas Araqchi gặp Tổng Giám đốc Cơ quan Năng lượng Nguyên tử Quốc tế (IAEA) tại Geneva và tuyên bố Iran đến đàm phán với mục tiêu đạt một “thỏa thuận công bằng và bình đẳng”, đồng thời khẳng định Tehran sẽ không khuất phục trước các sức ép.</p>
+
+<p>IAEA cũng đã nhiều tháng kêu gọi Iran làm rõ tình trạng kho dự trữ có khoảng 440kg uranium làm giàu cao, đồng thời cho phép nối lại đầy đủ hoạt động thanh sát tại các cơ sở hạt nhân quan trọng như Natanz, Fordow và Isfahan.</p>
+
+<p>Trong khi đó, Iran đã tập trận quân sự tại eo biển Hormuz, tuyến vận chuyển dầu mỏ chiến lược của thế giới, và nhiều lần cảnh báo có thể đóng cửa tuyến đường này nếu bị tấn công. Động thái này làm gia tăng lo ngại về nguy cơ gián đoạn nguồn cung năng lượng toàn cầu.</p>
+
+<p>Phát biểu trong chuyến thăm Hungary, Ngoại trưởng Mỹ Marco Rubio thừa nhận vẫn có cơ hội đạt được giải pháp ngoại giao, nhưng cảnh báo tiến trình đàm phán sẽ rất khó khăn do những bất đồng sâu sắc giữa hai bên.</p>
+            </div>
+        </article>
+         <article class="news-card" data-category="tai-chinh">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh têt.jpg">
+                <h2>Trung Quốc chi gần 300 triệu USD kích cầu tiêu dùng dịp Tết</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tài chính</span>
+                <img src="ảnh têt.jpg" class="full-img">
+                <p>Quan chức Trung Quốc hôm qua (11/02) cho biết, các địa phương nước này đã phân bổ hơn 2 tỷ nhân dân tệ (gần 300 triệu USD) trong kỳ nghỉ Tết 9 ngày, hỗ trợ trực tiếp cho người tiêu dùng.
+Tết Nguyên đán là thời kỳ cao điểm tiêu dùng ở Trung Quốc hàng năm. Đây cũng là thời điểm kích cầu quan trọng khi nước này ngày càng coi tiêu dùng trong nước là một động lực chính cho tăng trưởng kinh tế.
+
+Phát biểu tại một cuộc họp báo giới thiệu về chiến dịch mua sắm và các biện pháp đảm bảo nguồn cung thị trường trong dịp Tết năm 2026 tổ chức ngày 11/2, Thứ trưởng Bộ Thương mại Trung Quốc Thịnh Thu Bình cho biết: “Các địa phương đã phân bổ 2,05 tỷ nhân dân tệ (296,6 triệu USD) trong kỳ nghỉ 9 ngày, trực tiếp hỗ trợ người tiêu dùng thông qua các hình thức như phát phiếu mua hàng, trợ cấp và phong bao lì xì bằng tiền mặt".
+
+Ông cũng cho biết thêm, Bộ Thương mại mới đây đã phối hợp với Ủy ban Cải cách và Phát triển Quốc gia cùng Bộ Tài chính Trung Quốc phân bổ đợt trợ giá hàng tiêu dùng đầu tiên trong năm 2026, trị giá 62,5 tỷ nhân dân tệ, từ chính phủ trung ương tới các sở thương mại trên cả nước, nhằm khuyến khích người dân mua sắm đồ gia dụng và điện tử vào dịp Tết.
+
+Ngoài ra, Bộ Thương mại Trung Quốc còn cùng với Bộ Tài chính và Tổng cục Thuế nước này triển khai chương trình thí điểm hóa đơn có thưởng tại 50 thành phố, với tổng kinh phí trợ cấp 10 tỷ nhân dân tệ sẽ được phân bổ trong thời gian thực hiện 6 tháng. Riêng kỳ nghỉ Tết Nguyên đán, quỹ tiền thưởng lên tới hơn 1 tỷ nhân dân tệ. Mọi hóa đơn trị giá từ 100 nhân dân tệ trở lên phát sinh từ các hoạt động mua sắm, ăn uống, du lịch hoặc lưu trú tại các thành phố thí điểm đều được tham gia rút thăm trúng thưởng.
+
+Theo số liệu do Cục Thống kê Quốc gia Trung Quốc công bố cùng ngày, chỉ số giá tiêu dùng (CPI), thước đo chính của lạm phát, trong tháng 1/2026 của nước này chỉ tăng 0,2% so với cùng kỳ năm ngoái.
+
+Con số này giảm mạnh so với mức tăng 0,8% của tháng 12/2025, mức cao nhất trong gần 3 năm. Đây đang là một trong những thách thức đối với nỗ lực vực dậy nền kinh tế lớn thứ hai thế giới.
+
+Tại Hội nghị Công tác Kinh tế Trung ương hồi tháng 12/2025, việc mở rộng nhu cầu nội địa đã được xác định là ưu tiên kinh tế hàng đầu của Trung Quốc trong năm 2026. Hội nghị cũng vạch ra kế hoạch thực hiện các chiến dịch thúc đẩy tiêu dùng và tăng thu nhập cho người dân thành thị và nông thôn trên cả nước này
+</p>
+            </div>
+        </article>
+        
+        <article class="news-card" data-category="so-hoa">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh dieu khien.jpg">
+                <h2>Phần mềm độc hại Android và iOS nguy hiểm khiến giới chuyên gia phải quan tâm</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Số hóa</span>
+                <img src="ảnh dieu khien.jpg" class="full-img">
+                <p>Một nền tảng phần mềm gián điệp di động mới mang tên ZeroDayRAT đang gây ra sự chú ý của cộng đồng.
+ZeroDayRAT được quảng cáo trên Telegram như một công cụ cho phép tội phạm mạng điều khiển hoàn toàn các thiết bị Android và iOS bị xâm nhập. Theo các nhà nghiên cứu tại công ty chuyên săn lùng mối đe dọa di động iVerify, phần mềm độc hại này không chỉ đánh cắp dữ liệu mà còn cho phép giám sát thời gian thực và thực hiện các hành vi trộm cắp tài chính. ZeroDayRAT cung cấp cho người mua một bảng điều khiển đầy đủ tính năng để quản lý các thiết bị bị nhiễm, làm việc với các thiết bị từ Android 5 đến 16 và iOS đến phiên bản 26 mới nhất. Bảng điều khiển này hiển thị thông tin chi tiết về các thiết bị bị xâm nhập, bao gồm kiểu máy, phiên bản hệ điều hành, trạng thái pin, chi tiết SIM, quốc gia và trạng thái khóa.</p>
+
+<p>Theo báo cáo, ZeroDayRAT có khả năng ghi lại việc sử dụng ứng dụng, theo dõi hoạt động của người dùng và thu thập thông tin từ các tin nhắn SMS. Nếu quyền truy cập GPS được cấp, ZeroDayRAT có thể theo dõi vị trí của nạn nhân trong thời gian thực và lưu lại toàn bộ lịch sử vị trí. Ngoài ra, phần mềm còn cho phép kẻ tấn công kích hoạt camera và micro của thiết bị, ghi lại màn hình để thu thập thêm thông tin nhạy cảm. Đặc biệt, ZeroDayRAT có khả năng thu thập mật khẩu dùng một lần (OTP) và gửi tin nhắn SMS từ thiết bị của nạn nhân, giúp kẻ tấn công vượt qua xác thực hai yếu tố (2FA). Một mô-đun đánh cắp tiền điện tử cũng được tích hợp cho phép kẻ tấn công tìm kiếm các ứng dụng ví như MetaMask, Trust Wallet, Binance và Coinbase, ghi lại ID ví và số dư, đồng thời thay thế địa chỉ ví đã sao chép bằng địa chỉ do kẻ tấn công kiểm soát.</p>
+
+<p>iVerify không cung cấp thông tin chi tiết về cách thức phát tán ZeroDayRAT, nhưng cảnh báo rằng việc xâm nhập vào thiết bị của nhân viên có thể dẫn đến các vụ vi phạm an ninh doanh nghiệp. Đối với cá nhân, việc bị tấn công có thể làm lộ thông tin cá nhân và gây thiệt hại tài chính nghiêm trọng.Để bảo vệ bản thân, người dùng nên chỉ tin tưởng các cửa hàng ứng dụng chính thức như Google Play trên Android và App Store trên iOS, đồng thời cài đặt ứng dụng từ các nhà phát hành uy tín. Những người có nguy cơ cao nên cân nhắc bật Lockdown Mode trên iOS và Advanced Protection trên Android. </p>
+            </div>
+        </article>
+        <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh cáo trạng truy tố.jpg">
+                <h2>Vụ thảm án 3 người chết ở Đắk Lắk: Kẻ giết người đối diện 3 tội danh</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh cáo trạng truy tố.jpg" class="full-img">
+                <p>Cáo trạng truy tố kẻ giết 3 người trong gia đình vợ 3 tội danh là "Giết người", "Cướp tài sản" và "Sử dụng trái phép vũ khí quân dụng".
+Ngày 11-2, tin từ VKSND tỉnh Đắk Lắk cho biết vừa ban hành cáo trạng truy tố Nguyễn Nam Đại Thuận (SN 1988, ngụ phường Ea Kao, tỉnh Đắk Lắk) về các tội "Giết người", "Cướp tài sản" và "Sử dụng trái phép vũ khí quân dụng". Theo cáo trạng, năm 2022, Thuận kết hôn với chị N.T.K.H. (SN 1992, ngụ phường Thành Nhất, tỉnh Đắk Lắk) và có 1 con chung là cháu N.C.T.M. (SN 2022).
+
+<p>Thấy Thuận nghiện ma túy, không lo làm ăn nên bà T.T.D. (SN 1970, mẹ chị H.) đã đưa con gái và cháu M. về ở cùng nhà tại đường Nguyễn Khoa Đăng (phường Thành Nhất).
+
+Khoảng 20 giờ ngày 12-9-2025, sau khi đã sử dụng ma túy, Thuận cho rằng gia đình vợ đối xử không tốt với mình, nhiều lần gọi điện thoại nhưng chị H. không nghe máy nên nảy sinh ý định giết cả gia đình vợ.
+
+Sau đó, Thuận lấy búa đinh, dao bầu cho vào ba lô rồi đón xe ôm đến nhà bà D.</p>
+
+<p>Tại đây, Thuận dùng búa, dao bầu giết chết chị H., bà D. và anh B.H.N. (SN 2002, em chị H.); dùng dao bầu đâm cháu T.T.T.P. (SN 2012, con riêng chị H.) trọng thương.
+
+Sau đó, Thuận cướp số tiền 6 triệu đồng, 1 điện thoại di động của bà D. rồi tẩu thoát.</P>
+
+<p>Trên đường bỏ trốn, Thuận mua ma túy sử dụng rồi dùng dao khống chế, cướp xe máy, 2 điện thoại di động và 1 triệu đồng của bà L.T.L.C. (SN 1979, ngụ phường Buôn Ma Thuột, tỉnh Đắk Lắk).
+
+Sau khi gây án, Thuận tiếp tục bỏ trốn và bị bắt giữ vào sáng hôm sau.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="doi-song">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh tết 2.jpg">
+                <h2>Thời tiết Tết Nguyên đán thay đổi thế nào?</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Đời sống</span>
+                <img src="ảnh tết 2.jpg" class="full-img">
+                <p>Dự báo ngày mai (15/2) nhiệt độ miền Bắc tiếp tục tăng 2-3 độ, trời ấm áp. Ngày 29 tháng Chạp (16/2), miền Bắc tiếp tục hửng nắng, nhiệt độ cao nhất ở mức tương đương hôm nay. Từ đêm Giao thừa, trời chuyển rét.
+Theo Trung tâm Dự báo khí tượng thủy văn quốc gia, từ nay đến 16/2/2026 (tức 29 Tết), thời tiết cả nước phổ biến đón nắng. Hình thái thời tiết này xuyên suốt kỳ nghỉ Tết ở cao nguyên Trung Bộ và Nam Bộ. Còn tại các tỉnh, thành từ miền Bắc đến Bắc Trung Bộ, thời tiết được dự báo còn nhiều biến động do các đợt không khí lạnh tăng cường.Cụ thể, dự báo ngày mai, nhiệt độ miền Bắc tiếp tục tăng 2-3 độ, trời ấm áp. Ngày 29 tháng Chạp, miền Bắc tiếp tục hửng nắng, nhiệt độ cao nhất ở mức tương đương hôm nay. Từ đêm Giao thừa, do ảnh hưởng của một đợt không khí lạnh, miền Bắc chuyển mưa rải rác, nền nhiệt giảm sâu. Từ mùng 1 Tết, trời rét, vùng núi rét đậm.</p>
+
+<p>Khu vực Bắc bộ từ ngày 14-16/02 (từ ngày 27 tháng Chạp đến ngày 29 Tết) có mưa vài nơi, sáng sớm có sương mù và sương mù nhẹ rải rác, trưa chiều hửng nắng; riêng đêm 13 sáng sớm 14/02 (đêm 26 sáng sớm 27 tháng Chạp), phía Đông Bắc Bộ có mưa phùn và sương mù rải rác. Đêm và sáng trời rét. Cao nhất: 23-27 độ; riêng khu Tây Bắc 28-31 độ.Thấp nhất: 16-20 độ, vùng núi có nơi dưới 16 độ.</p>
+
+<p>Từ đêm 16-19/2 (từ đêm 29 đến ngày mùng 3 Tết) có mưa và mưa nhỏ rải rác; riêng khu Tây Bắc có mưa vài nơi. Trời rét, vùng núi có nơi rét đậm. Cao nhất: 19-23 độ; riêng khu Tây Bắc có nơi trên 26 độ.Thấp nhất: 16-19 độ, vùng núi có nơi dưới 14 độ.</p>
+
+<p>Từ ngày 20-22/2 (từ ngày mùng 4 đến ngày mùng 6 Tết) có mưa nhỏ vài nơi, sáng có sương mù và sương mù nhẹ rải rác. Đêm và sáng trời rét. Cao nhất: 22-25 độ, phía Tây có nơi cao hơn. Thấp nhất: 17-20 độ, vùng núi có nơi dưới 15 độ.</p>
+
+<p>Khu vực từ Thanh Hóa đến Tp. Huế từ ngày 14-16/2 (từ ngày 27 tháng Chạp đến ngày 29 Tết) có mưa vài nơi, sáng sớm có sương mù và sương mù nhẹ rải rác, trưa chiều trời nắng. Đêm và sáng trời rét. Cao nhất: 25-28 độ.Thấp nhất: 19-22 độTừ ngày 17-19/02(từ ngày mùng 1 đến ngày mùng 3 Tết) Có mưa, mưa rào rải rác. Phía Bắc trời rét; phía Nam đêm và sáng trời rét. Cao nhất: phía Bắc 21-23 độ; phía Nam 24-26 độ.Thấp nhất: phía Bắc 16-20 độ. Phía Nam 20-22 độTừ ngày 20-22/02(từ ngày mùng 4 đến ngày mùng 6 Tết) Có mưa vài nơi, trưa chiều trời nắng. Đêm và sáng trời rét. Cao nhất: 23-27 độ.Thấp nhất: 18-21 độ.</p>
+
+<p>Khu vực duyên hải Nam Trung Bộ từ ngày 14-22/2 (từ ngày 27 tháng Chạp đến mùng 6 Tết) Ngày nắng, đêm có mưa rào vài nơi; riêng phía Bắc thời kỳ từ 17-19/2 (từ ngày mùng 1 đến ngày mùng 3 Tết) có mưa, mưa rào rải rác và có nơi có dông. Từ ngày 18-20/2 (từ ngày mùng 2 đến ngày mùng 4 Tết) phía Bắc sáng sớm và đêm trời lạnh. Cao nhất: 27-31 độ, riêng phía Bắc từ ngày 18-20/02 (từ ngày mùng 2 đến ngày mùng 4 Tết) 25-27 độ.Thấp nhất: 21-24 độ.</p>
+
+<p>Khu vực cao nguyên Trung Bộ từ ngày 14-22/2 (từ ngày 27 tháng Chạp đến mùng 6 Tết) ít mưa, ngày trời nắng. Sáng sớm và đêm trời rét. Cao nhất: 27-31 độ.Thấp nhất: 16-20 độ, có nơi dưới 15 độ.</p>
+
+<p>Khu vực Nam Bộ từ ngày 14-22/2 (từ ngày 27 tháng Chạp đến mùng 6 Tết) Ngày trời nắng, chiều tối và đêm có mưa rào và dông vài nơi. Cao nhất: 30-34 độ.Thấp nhất: 22-25 độ.</p>
+
+<p>Khu vực Hà Nội từ ngày 14-16/2 (từ ngày 27 tháng Chạp đến ngày 29 Tết) có mưa vài nơi, sáng sớm có sương mù và sương mù nhẹ rải rác, trưa chiều hửng nắng. Đêm và sáng sớm trời rét. Cao nhất: 25-27 độ. Thấp nhất: 18-20 độ.Từ đêm 16-19/2 (từ đêm 29 đến mùng 3 Tết) Có mưa và mưa nhỏ rải rác. Trời rét. Cao nhất: 20-22 độ.Thấp nhất: 17-19 độ.Từ ngày 20-22/2 (từ ngày mùng 4 đến ngày mùng 6 Tết) có mưa nhỏ vài nơi, sáng có sương mù và sương mù nhẹ rải rác. Đêm và sáng trời rét. Cao nhất: 22-25 độ. Thấp nhất: 18-20 độ.
+ </p>
+            </div>
+        </article>
+
+        <article class="news-card" data-category="tai-chinh">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh elon musk.jpg">
+                <h2>Elon Musk cảnh báo nước Mỹ nguy cơ 'phá sản 1.000%'></h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tài chính</span>
+                <img src="ảnh elon musk.jpg" class="full-img">
+                <p>Nợ công Mỹ đã vượt 38,5 nghìn tỷ USD, riêng tiền lãi trả nợ cao hơn cả ngân sách quân sự. Các tỷ phú công nghệ và tài chính liên tiếp gióng hồi chuông báo động về nguy cơ suy yếu dài hạn của nền kinh tế số một thế giới, trong khi giới đầu tư tìm cách phòng vệ trước rủi ro lạm phát và mất giá đồng USD.
+Theo số liệu của Bộ Tài chính Mỹ, tổng nợ công của nước này hiện ở mức 38,56 nghìn tỷ USD và tiếp tục gia tăng khi chi tiêu liên bang vượt xa nguồn thu. Tính từ đầu năm tài khóa 2026, ngân sách Mỹ đã thâm hụt khoảng 602 tỷ USD.</p>
+
+<p>trước thực trạng đó, tỷ phú Elon Musk cảnh báo nước Mỹ đang đứng trước nguy cơ “phá sản 1.000%” và có thể “thất bại với tư cách một quốc gia” nếu không có bước đột phá lớn về năng suất từ trí tuệ nhân tạo và robot. Theo tỷ phú Musk, tốc độ phình to của nợ công đang đẩy nền kinh tế Mỹ vào tình thế rủi ro nghiêm trọng.
+Đáng lo ngại hơn, gánh nặng trả lãi nợ công đã vượt qua cả chi tiêu quốc phòng. "Tiền lãi trả cho nợ quốc gia hiện cao hơn ngân sách quân sự, vốn đã xấp xỉ 1.000 tỷ USD mỗi năm. Nghĩa là nước Mỹ đang phải chi hơn 1.000 tỷ USD chỉ để trả lãi", tỷ phú Musk nhấn mạnh. Dự báo của Ủy ban Ngân sách Liên bang có trách nhiệm cho thấy chi phí lãi vay của Mỹ có thể vượt 1.500 tỷ USD vào năm 2032 và tiến tới 1.800 tỷ USD vào năm 2035, làm gia tăng áp lực lên tài khóa trong trung và dài hạn.
+Không chỉ tỷ phú Elon Musk, ông Ray Dalio - nhà sáng lập quỹ phòng hộ Bridgewater Associates cũng cảnh báo Mỹ đang tiến gần một “vòng xoáy tử thần nợ”, khi chính phủ phải vay thêm chỉ để trả lãi, tạo ra vòng luẩn quẩn khó kiểm soát. Tuy vậy, ông Dalio cho rằng Mỹ khó xảy ra vỡ nợ theo nghĩa kỹ thuật, bởi Cục Dự trữ Liên bang có thể can thiệp bằng cách bơm tiền mua nợ. Theo ông, hệ quả là đồng USD sẽ mất giá nhanh hơn.</p>
+
+<p>Thực tế, sức mua của đồng USD đã suy giảm mạnh trong nhiều thập kỷ qua. Theo thống kê của Cục Dự trữ Liên bang Minneapolis, 100 USD vào năm 2025 chỉ còn tương đương khoảng 12 USD năm 1970 về sức mua, phản ánh tác động kéo dài của lạm phát.</p>
+
+<p>Trong bối cảnh đó, giới đầu tư toàn cầu ngày càng tìm kiếm các kênh phòng vệ trước rủi ro lạm phát và mất giá tiền tệ. Ông Ray Dalio nhấn mạnh tầm quan trọng của đa dạng hóa danh mục và coi vàng là “nơi trú ẩn an toàn” hiệu quả khi bất ổn kinh tế gia tăng. Kim loại quý này không thể được in thêm như tiền pháp định và thường tăng giá trong các giai đoạn khủng hoảng. Chỉ trong 12 tháng qua, giá vàng đã tăng hơn 70%, bất chấp những nhịp điều chỉnh ngắn hạn.
+Bên cạnh vàng, bất động sản cũng được xem là hàng rào chống lạm phát nhờ xu hướng tăng giá theo chi phí đất đai, vật liệu và lao động, đồng thời tạo ra dòng tiền từ cho thuê. Trong 10 năm qua, chỉ số giá nhà tại Mỹ đã tăng hơn 87%, phản ánh nhu cầu cao trong bối cảnh nguồn cung hạn chế.</p>
+
+<p>Cài sản truyền thống, một số nhà đầu tư lớn còn hướng tới nhóm tài sản thay thế như nghệ thuật hậu chiến và đương đại, đây là phân khúc được ghi nhận có mức tăng trưởng vượt S&P 500 với tương quan thấp trong dài hạn. Nguồn cung khan hiếm các tác phẩm nghệ thuật giá trị cao khiến lĩnh vực này được coi là kênh bảo toàn tài sản trong môi trường lạm phát kéo dài.
+Cảnh báo của tỷ phú Elon Musk và ông Ray Dalio cho thấy bài toán nợ công của Mỹ không chỉ là vấn đề ngân sách, mà còn là thách thức chiến lược đối với ổn định tài chính toàn cầu. Trong bối cảnh áp lực lãi vay ngày càng lớn và dư địa tài khóa thu hẹp, rủi ro đối với tăng trưởng dài hạn của nền kinh tế số một thế giới đang trở thành mối quan tâm ngày càng rõ nét trên thị trường quốc tế.</p>
+            </div>
+        </article>
+ <article class="news-card" data-category="so-hoa">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh tên lữa.jpg">
+                <h2>Tàu vũ trụ Trung Quốc vượt qua thử nghiệm then chốt cho sứ mệnh Mặt trăng</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Số hóa</span>
+                <img src="ảnh tên lữa.jpg" class="full-img">
+                <p>Trung Quốc vừa hoàn tất thử nghiệm an toàn quan trọng và phóng thử một tên lửa thế hệ mới, trong chương trình chuẩn bị cho sứ mệnh đưa người lên Mặt trăng.
+ Cuộc thử nghiệm thoát hiểm được thực hiện thành công vào sáng 11/2 trên tàu chở người Mộng Châu, nhằm bảo đảm các phi hành gia có thể được đưa trở lại Trái đất an toàn nếu xảy ra sự cố trong quá trình phóng.
+</p>
+<p>Trước đó, chương trình không gian Trung Quốc đã thực hiện thử nghiệm an toàn trên mặt đất vào tháng 6/2025, nhưng lần thử nghiệm mới nhất này được thiết kế để kiểm tra khả năng thoát hiểm của phi hành đoàn sau khi tên lửa rời bệ phóng.
+</p>
+<p>Thử nghiệm cũng đánh dấu chuyến bay đầu tiên của tên lửa đẩy Trường Chinh-10, loại tên lửa đang được phát triển để đưa các phi hành gia Trung Quốc lên Mặt trăng.
+</p>
+<p>Tàu không người lái được phóng từ cảng vệ tinh Văn Xương trên đảo Hải Nam vào trưa 11/2.</p>
+<p>Theo Tập đoàn Khoa học và Công nghệ hàng không vũ trụ Trung Quốc (CASC), tàu Mộng Châu đã tách khỏi tên lửa ngay sau khi phóng và sau đó đáp xuống đại dương tại khu vực hạ cánh theo kế hoạch.
+</p>
+<p>CASC là đơn vị phát triển cả tên lửa lẫn tàu vũ trụ có người đi cùng.</p>
+
+<p>Trong thông cáo đăng trên mạng xã hội, CASC khẳng định việc “hoàn thành thành công chuyến bay trở lại và hạ cánh có kiểm soát của tầng 1 đánh dấu bước tiến quan trọng của Trung Quốc trong lĩnh vực công nghệ tên lửa tái sử dụng”.
+</p>
+<p>Thành tựu này bao gồm độ tin cậy của việc đánh lửa nhiều động cơ cũng như khả năng dẫn đường và điều khiển khi tàu quay về, qua đó mở đường cho các chuyến bay thử nghiệm tiếp theo và khả năng thu hồi tên lửa Trường Chinh-10 trên biển trong tương lai.
+</p>
+<p>Trung Quốc và Mỹ đang chạy đua để đưa các phi hành gia đáp xuống Mặt trăng - lần đầu tiên kể từ sứ mệnh Apollo cuối cùng của NASA năm 1972.
+</p>
+Trung Quốc đặt mục tiêu đưa người lên Mặt trăng vào năm 2030, trong khi NASA hướng tới mốc năm 2028, dù chương trình Artemis bị trì hoãn đáng kể.
+</p>
+<p>Hai siêu cường cũng đang cạnh tranh để lập khu định cư lâu dài trên Mặt trăng trong thập kỷ tới. Hãng SpaceX của tỷ phú Elon Musk đang đi tiên phong trong công nghệ tên lửa tái sử dụng và dẫn đầu nỗ lực của Mỹ trong cuộc đua lên Mặt trăng.
+</p>
+<p>Tàu Mộng Châu được thiết kế mô-đun với 2 phiên bản: một phiên bản hoạt động trên quỹ đạo gần Trái đất có thể chở tối đa 7 phi hành gia, phục vụ Trạm Vũ trụ Thiên Cung của Trung Quốc; và một phiên bản có sức chứa nhỏ hơn dành cho các sứ mệnh lên Mặt trăng.
+</p>
+<p>Phiên bản phục vụ chương trình Mặt trăng dự kiến sẽ phối hợp với tàu đổ bộ Lãm Nguyệt.</p>
+
+<p>Tháng 8/2025, nguyên mẫu tàu đổ bộ Lãm Nguyệt đã hoàn tất thành công thử nghiệm cất cánh và hạ cánh trong điều kiện mô phỏng trọng lực Mặt trăng.
+</p>
+<p>Trường Chinh-10 là tên lửa đẩy hạng nặng thế hệ mới, được kỳ vọng sẽ thực hiện các sứ mệnh có người của Trung Quốc trong tương lai. Phiên bản Trường Chinh-10A là mẫu tên lửa tái sử dụng một phần, với tầng 1 có khả năng thu hồi.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="so-hoa">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh ai.png">
+                <h2>Siêu nhà máy AI đủ sức tiếp chuyện 450 triệu dân EU cùng lúc</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Số hóa</span>
+                <img src="ảnh ai.png" class="full-img">
+                <p>Sở hữu năng lực tính toán lên tới 0,5 exaFLOPS, nhà máy AI mới của Đức thiết lập quy chuẩn mới về hạ tầng số, đủ sức tương tác cùng lúc với toàn bộ người dân EU.
+Trong nỗ lực xây dựng hạ tầng trí tuệ nhân tạo riêng biệt và giảm sự phụ thuộc vào các nhà cung cấp nước ngoài, Liên minh châu Âu (EU) khánh thành một trong những trung tâm điện toán AI lớn nhất khu vực tại Munich.
+</p>
+<p>Dự án được kỳ vọng sẽ định vị nước Đức và toàn khối EU như những người chơi chủ chốt, nắm giữ khả năng tự chủ hoàn toàn trong lĩnh vực trí tuệ nhân tạo (AI). Dự án mang tên "Industrial AI Cloud" (Đám mây AI công nghiệp), là thành quả hợp tác giữa Deutsche Telekom, NVIDIA và đối tác trung tâm dữ liệu Polarise.
+</p>
+<p>Điểm đáng kinh ngạc là toàn bộ hệ thống đồ sộ này được hoàn thiện chỉ sau 6 tháng xây dựng. Cơ sở được thiết kế chuyên biệt để cung cấp năng lượng tính toán hiệu năng cao cho các doanh nghiệp, nhà nghiên cứu và tổ chức công lập, đồng thời đảm bảo mọi dữ liệu và quy trình vận hành đều nằm chặt chẽ dưới quyền tài phán của châu Âu.
+</p>
+<p>Tại lễ khánh thành, ông Tim Höttges, Giám đốc điều hành Deutsche Telekom, mô tả dự án như bài thử nghiệm quan trọng cho tham vọng của châu lục. Ông khẳng định việc đầu tư vào AI tại Đức không chỉ nhằm phát triển kinh tế mà còn chứng minh với thế giới rằng châu Âu hoàn toàn đủ tiềm lực công nghệ để tự đứng trên đôi chân của mình.
+</p>
+<p>Về mặt kỹ thuật, nhà máy AI sở hữu sức mạnh đáng nể khi vận hành bởi hệ thống gần 10.000 GPU NVIDIA Blackwell, cung cấp hiệu năng tính toán lên tới 0,5 exaFLOPS. Theo Telekom, mức công suất này đủ để toàn bộ 450 triệu dân số EU có thể tương tác với các trợ lý AI cá nhân vào cùng một thời điểm mà không gặp tình trạng nghẽn mạng hay chậm trễ.
+</p>
+Điều quan trọng nhất là hạ tầng này vận hành dựa trên các quy định bảo mật dữ liệu nghiêm ngặt của Đức và EU, vốn được xem là trụ cột của chủ quyền kỹ thuật số.
+</p>
+<p>Dự án cũng giới thiệu khái niệm "Deutschland Stack", nền tảng hợp tác cùng SAP để tích hợp đồng bộ hạ tầng đám mây, phần mềm doanh nghiệp và các công cụ AI vào một hệ sinh thái duy nhất dành cho các tổ chức công và tư nhân.
+</p>
+<p>Các ứng dụng công nghiệp thực tế là trọng tâm cốt lõi của sáng kiến này. Hiện tại, tập đoàn công nghệ Siemens đã tích hợp danh mục mô phỏng SIMCenter vào hệ thống AI Cloud, giúp rút ngắn đáng kể thời gian xử lý cho khách hàng.
+</p>
+<p>Ông Cedrik Neike, Giám đốc điều hành Siemens, nhấn mạnh rằng đây không còn là những lời hứa hẹn xa vời mà đã trở thành công cụ đắc lực hỗ trợ doanh nghiệp ngay ở thời điểm hiện tại.
+</p>
+<p>Bên cạnh sức mạnh công nghệ, nhà máy còn là hình mẫu về sự bền vững môi trường. Toàn bộ cơ sở hoạt động hoàn toàn bằng năng lượng tái tạo, tận dụng nguồn nước sông để làm mát hệ thống máy móc tỏa nhiệt lớn, đồng thời có kế hoạch tái sử dụng nhiệt thải để cung cấp sưởi ấm cho các khu vực dân cư xung quanh Munich.
+</p>
+<p>Hiện nay, nền tảng Industrial AI Cloud đã sẵn sàng mở cửa để phục vụ các doanh nghiệp, startup và các viện nghiên cứu trên toàn châu lục.</p>
+            </div>
+        </article>
+
+        <article class="news-card" data-category="doi-song">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh bệnh nhân.jpeg">
+                <h2>Hơn 18.000 ca cấp cứu nghi do tai nạn giao thông trong 5 ngày Tết</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Đời sống</span>
+                <img src="ảnh bệnh nhân.jpeg" class="full-img">
+                <p>Hơn 358.000 lượt khám, cấp cứu trong 5 ngày Tết, riêng cấp cứu nghi do tai nạn giao thông hơn 18.000 ca, nhiều chỉ số giảm so với cùng kỳ.
+Cục Quản lý Khám, chữa bệnh - Bộ Y tế cho biết trong 24 giờ, từ 7 giờ ngày 18-2 đến 7 giờ ngày 19-2 (mùng 3 Tết), các cơ sở y tế cả nước khám, cấp cứu hơn 59.700 lượt người. Cấp cứu nghi do tai nạn giao thông tăng nhẹ
+Đến nay, sau 5 ngày nghỉ Tết (từ 14 đến 19-2), tổng số lượt khám, cấp cứu là hơn 358.000. Các cơ sở y tế thực hiện hơn 14.100 ca phẫu thuật, trong đó gần 2.500 ca cấp cứu. Sau 5 ngày nghỉ, tổng số trẻ chào đời tại bệnh viện là hơn 11.000, với 5.239 ca mổ đẻ.
+</p>
+<p>Đến sáng 19-2, có 111.325 người bệnh đang điều trị tại các cơ sở khám chữa bệnh, tăng so với 98.129 người tại thời điểm sáng 18-2.
+</p>
+<p>Tổng số ca tử vong trong 24 giờ, gồm cả tử vong trên đường đến bệnh viện và trường hợp nặng xin về, là 337. Lũy kế 5 ngày qua là 1.388 ca.
+</p>
+<p>Trong 24 giờ - từ 7 giờ ngày 18-2 đến 7 giờ ngày 19-2 (mùng 3 Tết), cả nước ghi nhận hơn 4.000 lượt khám, cấp cứu nghi do tai nạn giao thông. Tính chung 5 ngày nghỉ Tết, con số này là hơn 18.200 trường hợp. Số chuyển viện nghi do tai nạn giao thông trong 24 giờ là 338 ca; lũy kế 5 ngày là hơn 1.600 ca.
+</p>
+<p>Ngày mùng 3 Tết ghi nhận 28 ca tử vong nghi do tai nạn giao thông, gồm 13 trường hợp tử vong trước viện, 6 trường hợp tại viện và 9 trường hợp nặng xin về. Sau 5 ngày nghỉ, tổng số người tử vong là 123, trong đó 55 ca trước viện, 27 ca tại viện và 41 ca tiên lượng nặng xin về.
+</p>
+<p>Theo báo cáo, các số liệu này do bệnh nhân và người nhà cung cấp, chưa được xác minh, đối chiếu nguyên nhân.
+</p>
+Đến sáng 19-2, hơn 5.500 người nghi do tai nạn giao thông đang điều trị tại các cơ sở khám chữa bệnh. So với cùng kỳ Tết Ất Tỵ 2025, số lượt cấp cứu nghi do tai nạn giao thông tăng nhẹ, song số nhập viện và tử vong có xu hướng giảm.
+</p>
+<p>Trong mùng 3 Tết, cả nước ghi nhận 32 trường hợp khám, cấp cứu do pháo nổ, pháo hoa, trong đó 14 ca phải nhập viện theo dõi. Tai nạn liên quan vũ khí, vật liệu nổ tự chế ghi nhận 19 trường hợp. So với cùng kỳ năm trước, tai nạn do pháo nổ giảm rõ rệt.
+</p>
+Trong 5 ngày nghỉ Tết, các cơ sở y tế tiếp nhận 57 trường hợp nghi do vũ khí, vật liệu nổ tự chế; 29 người phải nhập viện và 3 trường hợp tử vong.
+</p>
+<p>Gần 100 người cấp cứu do ngộ độc, rối loạn tiêu hóa</p>
+<p>Cũng trong 24 giờ qua, cả nước ghi nhận 91 trường hợp khám, cấp cứu do ngộ độc thức ăn, rối loạn tiêu hóa; lũy kế 5 ngày nghỉ Tết là hơn 430 ca. 
+</p>
+<p>Báo cáo ghi nhận một trường hợp tử vong do ngộ độc thuốc trừ sâu; tổng số trong 5 ngày nghỉ Tết cũng là 1 ca. Suốt 5 ngày qua, ngành y tế chưa ghi nhận vụ ngộ độc thực phẩm hàng loạt.
+</p>
+<p>Bộ Y tế đánh giá việc khám chữa bệnh dịp Tết Bính Ngọ 2026 được triển khai nghiêm túc, đồng bộ. Các cơ sở y tế bảo đảm đủ máu, thuốc, sinh phẩm, dịch truyền, đáp ứng công tác cấp cứu, điều trị.
+</p>
+<p>So với cùng kỳ Tết Ất Tỵ 2025, số ca khám, cấp cứu, nhập viện và tử vong nghi do tai nạn giao thông giảm rõ rệt. Tai nạn nghi do pháo nổ cũng giảm so với cùng kỳ năm trước.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh pháo.jpg">
+                <h2>Tổng thống Ukraine Zelensky vạch ra ba lập trường về lãnh thổ Donbass.</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh pháo.jpg" class="full-img">
+                <p>Tổng thống Volodymyr Zelensky cho biết, sau các cuộc đàm phán hòa bình ở Geneva, Ukraine và Nga đã đạt được tiến triển về một số vấn đề quân sự. Tuy nhiên, về những vấn đề chính trị, đặc biệt là liên quan đến lãnh thổ Donbass, hai bên vẫn giữ lập trường khác nhau.
+Theo nhà lãnh đạo Ukraine, các bên đang tiến gần hơn đến kết quả trên phương diện quân sự, bao gồm một văn kiện tiềm năng phác thảo cách thức giám sát lệnh ngừng bắn ngay sau khi các hành động quân sự chấm dứt.
+</p>
+<p>Ông Zelensky nhắc lại rằng, trong các cuộc đàm phán hòa bình năm 2025 tại Ả Rập Xê Út, Mỹ đã đề xuất một lệnh ngừng bắn dọc theo đường ranh giới, với các vấn đề lãnh thổ sẽ được giải quyết hoàn toàn thông qua ngoại giao. Kể từ đó, các cuộc thảo luận đã phát triển, bao gồm cả những ý tưởng liên quan đến thiết lập một khu kinh tế tự do. Nhà lãnh đạo Ukraine khẳng định Kiev ủng hộ các sáng kiến duy trì đối thoại, song điều đó không đồng nghĩa với việc chấp nhận mọi đề xuất. Ông cho biết phía Nga đang đề xuất Ukraine rút lực lượng khỏi Donbass để tiến tới chấm dứt xung đột, trong khi Ukraine không đồng ý với cách tiếp cận này và không công nhận về mặt pháp lý các vùng lãnh thổ mà Nga kiểm soát.
+</p>
+<p>Tổng thống Zelensky nhấn mạnh, rằng Ukraine không thể rút quân khỏi Donbass, coi đây là phần lãnh thổ của mình, bao gồm cả những khu vực hiện không do Kiev kiểm soát. Theo ông, một khả năng thỏa hiệp có thể là thiết lập lệnh ngừng bắn theo các vị trí hiện tại, thay vì thay đổi thực địa.
+</p>
+<p>Khi được hỏi về khả năng nhượng bộ lãnh thổ, Tổng thống Ukraine cho rằng việc tự nguyện từ bỏ lãnh thổ không phải là một lựa chọn khả thi. Ông nhấn mạnh, Donbass không chỉ là vấn đề lãnh thổ mà còn là vấn đề con người, giá trị, độc lập dân tộc và chiến lược quốc phòng dài hạn.
+</p>
+<p>Tổng thống Zelensky cho biết cần có những đảm bảo an ninh mạnh mẽ, đặc biệt là từ Mỹ, cùng với sự hiện diện của châu Âu tại Ukraine và một đội quân Ukraine hùng mạnh, mà ông cho rằng nên có khoảng 800.000 binh sĩ. Ông cũng nhấn mạnh tầm quan trọng của các tuyến phòng thủ kiên cố ở Donbass.
+</p>
+<p>Vòng đàm phán ba bên lần thứ ba giữa Ukraine, Mỹ và Nga đã diễn ra tại Geneva vào ngày 17-18/2. Bộ Ngoại giao Ukraine cho biết Kiev và Moscow đã nhất trí sẽ tiếp tục tiến hành các cuộc đàm phán tiếp theo.</p>
+            </div>
+        </article>
+<article class="news-card" data-category="tai-chinh">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh vàng 1.jpg">
+                <h2>Chốt giá vàng hôm nay ngày 20/2 tiếp đà tăng rất mạnh</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tài chính</span>
+                <img src="ảnh vàng.jpg" class="full-img">
+                <p>Theo cập nhật giá vàng hôm nay, ngày 20/2, thị trường vàng trong nước giữ nguyên giá vàng miếng và giá vàng nhẫn, thế giới tiếp tục tăng mạnh.
+Tin tức giá vàng hôm nay, ngày 20/2, có xu hướng như thế nào? Cập nhật mới nhất giá vàng trong nước và giá vàng thế giới hôm nay sẽ cung cấp thêm thông tin cho độc giả.
+</p>
+<p>Giá vàng trong nước hôm nay</p>
+<p>Giá vàng ngày 20/2 giữ giá vàng miếng ở mức 181 triệu đồng/lượng bán ra tại một số thương hiệu vàng lớn.</p>
+
+<p>Theo cập nhật giá vàng hôm nay mới nhất tính đến tối 20/2, giá vàng trong nước ngày 20/2/2026 được niêm yết cụ thể bởi nhiều doanh nghiệp kinh doanh vàng bạc, đá quý.
+</p>
+<p>Theo đó, giá vàng SJC hôm nay ở khu vực Hà Nội và Đà Nẵng đang là 178 triệu đồng/lượng mua vào và 181 triệu đồng/lượng bán ra. Tại TPHCM, giá vàng SJC ngày 20/2 đang mua vào và bán ra mức tương tự so với khu vực Hà Nội và Đà Nẵng. Như vậy, so với chốt phiên trước, giá vàng giữ nguyên cả hai chiều mua vào và bán ra.
+</p>
+<p>Giá vàng Doji hôm nay tại khu vực Hà Nội đang là 176 triệu đồng/lượng mua vào và 179 triệu đồng/lượng bán ra, giữ nguyên cả hai chiều mua vào và bán ra so với chốt phiên trước. Giá vàng Doji ngày 20/2 ở TPHCM đang mua vào và bán ra tương tự so với khu vực Hà Nội.
+</p>
+<p>Giá vàng PNJ niêm yết ở mức 178 triệu đồng/lượng mua vào và 181 triệu đồng/lượng bán ra, giữ nguyên cả hai chiều mua vào và bán ra so với chốt phiên trước.
+</p>
+<p>Giá vàng Bảo Tín Minh Châu được doanh nghiệp giao dịch ở mức 178 triệu đồng/lượng mua vào và 181 triệu đồng/lượng bán ra, giữ nguyên cả hai chiều mua vào và bán ra so với chốt phiên trước.
+</p>
+<p>Như vậy, giá vàng trong nước hôm nay, ngày 20/2, giữ ổn định cả hai chiều mua vào và bán ra ở một số thương hiệu vàng lớn. iá vàng nhẫn hôm nay
+Giá vàng nhẫn hôm nay, ngày 20/2, giữ nguyên ở một số thương hiệu vàng.</p>
+
+<p>Cụ thể, giá vàng nhẫn tròn 9999 Hưng Thịnh Vượng tại Doji niêm yết ở ngưỡng 175,6 –178,6 triệu đồng/lượng (mua vào - bán ra), giữ nguyên cả hai chiều mua vào và bán ra so với chốt phiên giao dịch trước.
+</p>
+<p>Công ty Vàng bạc đá quý Sài Gòn (SJC) niêm yết giá vàng nhẫn SJC loại 1-5 chỉ ở mức 177,5 – 180,5 triệu đồng/lượng (mua vào – bán ra), giữ nguyên cả hai chiều mua vào và bán ra so với chốt phiên giao dịch trước.
+</p>
+<p>Bảo Tín Minh Châu niêm yết giá nhẫn tròn trơn ở ngưỡng 178 – 181 triệu đồng/lượng (mua vào – bán ra), giữ nguyên cả hai chiều mua vào và bán ra so với chốt phiên giao dịch trước.
+</p>
+<p>Giá vàng thế giới hôm nay</p>
+<p>Theo cập nhật giá vàng thế giới tính đến tối 20/2 (giờ Việt Nam), giá vàng thế giới ngày 20/2 tiếp tục tăng với giá vàng giao ngay tăng 42 USD/ounce, lên mức 5.025 USD/ounce.
+</p>
+<p>Giá vàng giao tháng 3/2026 trên sàn Comex New York ở mức 4.994 USD/ounce.</p>
+
+<p>Thị trường vàng thế giới tiếp tục tăng giá mạnh, lấy lại mốc trên 5.000 USD/ounce.</p>
+
+<p>Xu hướng giá vàng</p>
+<p>Dự báo về xu hướng giá vàng thế giới, theo các chuyên gia của ngân hàng ANZ, giá vàng đang tích lũy quanh mốc 5.000 USD/ounce, nhưng kim loại quý này khó có khả năng "mắc kẹt" tại vùng giá này lâu.
+</p>
+<p>Ngân hàng này kỳ vọng Cục Dự trữ Liên bang (Fed) sẽ cắt giảm lãi suất ít nhất hai lần trong năm nay, có thể vào tháng 3 và tháng 6, qua đó kéo lãi suất thực xuống thấp hơn và hỗ trợ dòng tiền vào vàng.
+</p>
+<p>Bên cạnh chính sách tiền tệ, ANZ nhấn mạnh yếu tố bất ổn địa chính trị, rủi ro thuế quan và nghi ngờ về tính độc lập của Fed tiếp tục thúc đẩy nhu cầu đối với tài sản thực như vàng.
+</p>
+<p>Với giá vàng trong nước giữ ổn định và giá vàng thế giới niêm yết tại Kitco ở mức 5.025 USD/ounce (tương đương khoảng 158,6 triệu đồng/lượng quy đổi theo tỷ giá Vietcombank, chưa thuế, phí), chênh lệch giá vàng ngày 20/2 giữa thị trường vàng trong nước và thế giới là khoảng 22,4 triệu đồng/lượng.
+</p>
+<p>Cập nhật giá vàng hôm nay mới nhất của giá vàng thế giới và giá vàng trong nước ngày 20/2, giá vàng ngày 21/2 sẽ được thông tin đầy đủ, chính xác, nhanh chóng đến độc giả.</p>
+            </div>
+        </article>
+<article class="news-card" data-category="tai-chinh">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh rác 1.png">
+                <h2>Trung Quốc đảo chiều 'ác mộng' môi trường, biến núi rác thành mỏ vàng</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tài chính</span>
+                <img src="ảnh rác 2.png" class="full-img">
+                <p>TRUNG QUỐC - Không hào nhoáng, không xanh mướt như năng lượng tái tạo trên áp phích quảng bá, điện từ rác lại đang lặng lẽ đóng vai trò ngày càng lớn trong hệ thống năng lượng tại quốc gia tỷ dân.
+Trong nhiều thập kỷ, rác thải sinh hoạt từng được xem là một trong những “ác mộng” lớn nhất của quá trình đô thị hóa ở Trung Quốc. Hàng trăm triệu tấn rác mỗi năm, bãi chôn lấp quá tải, mùi hôi và nguy cơ ô nhiễm đe dọa trực tiếp đời sống của các thành phố đông dân.
+
+Thế nhưng, ít ai ngờ rằng thứ từng bị coi là gánh nặng ấy giờ đây lại đang được Trung Quốc biến thành điện năng, với quy mô đủ để khiến nhiều quốc gia phải giật mình.
+
+Theo các báo cáo phân tích ngành công nghiệp môi trường của Trung Quốc, đến năm 2024, tổng công suất lắp đặt của hệ thống nhà máy đốt rác phát điện đã đạt khoảng 27,38 GW, còn sản lượng điện hàng năm vượt mốc 145 tỷ kWh.
+
+Để dễ hình dung, lượng điện này tương đương sản lượng điện tiêu thụ cả năm của một quốc gia quy mô trung bình. Và toàn bộ nguồn điện ấy không đến từ than, khí hay thủy điện, mà từ rác sinh hoạt đô thị.Tại nhiều thành phố lớn của Trung Quốc, rác không còn được đưa thẳng ra bãi chôn lấp. Thay vào đó, nó đi qua một chu trình khép kín: thu gom - đốt - phát điện - hòa lưới.
+
+Khi xử lý rác trở thành “ngành công nghiệp năng lượng”
+Điểm mấu chốt trong câu chuyện của Trung Quốc không nằm ở việc “đốt rác” mà là cách họ nâng hoạt động này lên tầm một ngành công nghiệp.
+
+Các nhà máy đốt rác phát điện tại Bắc Kinh, Thượng Hải, Thâm Quyến hay Hàng Châu không còn mang hình ảnh lạc hậu, ô nhiễm như nhiều người từng nghĩ. Nhiều cơ sở được xây dựng theo mô hình tổ hợp hiện đại, đặt ngay trong hoặc gần khu đô thị, kết nối trực tiếp với lưới điện quốc gia.
+
+Thay vì coi rác là “thứ cần xử lý cho xong”, các địa phương coi đây là nguồn đầu vào cho sản xuất điện, giúp giảm áp lực nguồn năng lượng truyền thống và tiết kiệm diện tích đất cho chôn lấp. Rác trong trường hợp này đã chính thức “đổi vai”, từ chi phí sang tài sản.
+
+Không quốc gia nào trên thế giới tạo ra lượng rác sinh hoạt lớn như Trung Quốc. Chính quy mô ấy buộc nước này phải tìm một lời giải khác biệt. Nếu chỉ dựa vào chôn lấp, quỹ đất đô thị sẽ nhanh chóng cạn kiệt. Nếu chỉ đốt để giảm thể tích, bài toán môi trường lại chưa được giải quyết trọn vẹn. Vì vậy, việc kết hợp đốt rác với phát điện trở thành phương án “một mũi tên trúng nhiều đích”.
+
+Nhờ triển khai trên diện rộng, chi phí xử lý rác trên mỗi đơn vị điện được kéo xuống thấp hơn, còn hiệu quả khai thác năng lượng được đẩy lên mức đủ để hòa vào hệ thống điện quốc gia. Đây là lợi thế mà chỉ những quốc gia có quy mô đủ lớn và khả năng quy hoạch tập trung mới đạt được.
+
+Không phải không có tranh cãi
+Dẫu vậy, con đường biến rác thành điện của Trung Quốc chưa bao giờ “êm ả”. Không ít nhà máy từng vấp phải phản đối của người dân do lo ngại khí thải, mùi và tác động lâu dài đến sức khỏe.
+
+Thực tế này buộc chính quyền Trung Quốc phải thay đổi cách tiếp cận. Các tiêu chuẩn môi trường với nhà máy đốt rác được siết chặt, hệ thống lọc khí và quan trắc tự động trở thành yêu cầu bắt buộc, dữ liệu vận hành dần được công khai hơn.
+
+Thông điệp được đưa ra khá rõ ràng: rác có thể biến thành điện nhưng không thể đánh đổi môi trường sống.
+
+Câu chuyện của Trung Quốc không đơn thuần là câu chuyện về công nghệ. Đó là bài toán đô thị hóa, quản trị và tư duy kinh tế.
+
+Khi dân số đô thị tăng nhanh, rác thải là điều không thể tránh. Vấn đề nằm ở chỗ: xem rác là gánh nặng phải chôn lấp, hay là nguồn lực có thể khai thác.
+
+Với Trung Quốc, câu trả lời ngày càng nghiêng về vế thứ hai. Hiện nay, khi nhiều thành phố châu Á đang đối mặt với áp lực rác thải ngày một gia tăng, mô hình “rác nuôi điện” của Trung Quốc, dù còn tranh cãi, vẫn là một thực tế đáng để quan sát, phân tích và chọn lọc.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="tai-chinh">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh bạc.png">
+                <h2>Giá bạc hôm nay 22/2/2026: Âm thầm tăng hơn 7 triệu đồng/kg trong kỳ nghỉ Tết</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tài chính</span>
+                <img src="ảnh bạc.png" class="full-img">
+                <p>Giá bạc hôm nay 22/2/2026 âm thầm tăng hơn 7 triệu đồng/kg trong kỳ nghỉ Tết Nguyên đán Bính Ngọ, lên 86,43 triệu đồng/kg.
+Giá bạc trong nước ngày 22/2/2026</p>
+<p>Trong kỳ nghỉ Tết Nguyên đán Bính Ngọ, giá bạc sau khi rơi xuống ngưỡng 75 triệu đồng/kg đã bật tăng và duy trì đà tăng trong nhiều ngày liên tiếp. Nhiều cửa hàng cũng mở cửa giao dịch bạc xuyên Tết.
+
+Theo đó, trong kỳ nghỉ Tết, giá bạc thỏi 999 loại 1kg của Công ty CP Kim loại quý Ancarat tăng mạnh 6,88 triệu đồng/kg ở chiều mua vào và tăng 7,1 triệu đồng/kg ở chiều bán ra, vọt lên ngưỡng 83,84-86,43 triệu đồng/kg (mua - bán). 
+
+Tương tự, giá bạc miếng 999 loại 1 lượng của thương hiệu này cũng âm thầm tăng lên ngưỡng 3,144-3,241 triệu đồng/lượng (mua - bán). So với trước kỳ nghỉ Tết, giá bạc miếng đã tăng 258.000 đồng/lượng ở chiều mua vào và tăng 266.000 đồng/lượng ở chiều bán ra.
+
+Tại thị trường trong nước, Ancarat là chuỗi cửa hàng hiếm hoi mở cửa giao dịch và thực hiện điều chỉnh giá bạc liên tục trong kỳ nghỉ Tết Nguyên đán năm nay.
+
+Trong khi đó, tại Tập đoàn Vàng bạc Đá quý Phú Quý, trước khi bước vào kỳ nghỉ Tết, giá bạc miếng 999 loại 1 lượng đóng cửa ở mức 2,875-2,964 triệu đồng/lượng, giá bạc thỏi là 76,67-79,04 triệu đồng/kg (mua - bán).
+</p>
+<p>Còn tại Công ty TNHH MTV Vàng bạc Đá quý Ngân hàng Sài Gòn Thương Tín (Sacombank - SBJ), giá bạc miếng 999 loại 1 lượng ở mức 3,33-3,432 triệu đồng/lượng, bạc thỏi 999 loại 1kg có giá 88,8-91,52 triệu đồng/kg ở chiều mua vào và bán ra. Giá bạc thế giới ngày 22/2/2026
+Trên thị trường thế giới, giá bạc giao ngay có phiên tăng mạnh 8% và đóng cửa ở mức 84,65 USD/ounce trước khi bước vào kỳ nghỉ cuối tuần.
+
+Theo đó, tuần qua sau khi giảm sâu về mức 72 USD/ounce, giá bạc giao ngay đã phục hồi khá tốt khi đóng cửa ở ngưỡng gần 85 USD mỗi ounce, tăng 9,31%.
+
+Giá bạc hợp đồng tương lai giao tháng 3 trong tuần qua cũng tăng 5,62% khi đóng cửa ở mức 82,34 USD/ounce. 
+
+Đáng chú ý, giá bạc vẫn duy trì đà đi lên trong những phiên đầu tuần, dù thị trường thiếu vắng các nhà giao dịch Trung Quốc do kỳ nghỉ Tết Nguyên đán. Kim loại quý này đã bứt tốc, vượt mốc hỗ trợ quan trọng 80 USD/ounce khi căng thẳng địa chính trị tiếp tục phát đi tín hiệu leo thang, qua đó kích hoạt nhu cầu trú ẩn an toàn gia tăng đối với bạc.
+
+Ngoài ra, nhà đầu tư trên thị trường đang cân nhắc giữa các tín hiệu trái chiều từ Mỹ. Tăng trưởng GDP quý IV chỉ đạt 1,4%, cho thấy nền kinh tế có dấu hiệu hạ nhiệt, trong khi chỉ số PCE lõi - thước đo lạm phát ưa thích của Cục Dự trữ Liên bang Mỹ (Fed) - vẫn ở mức 3%, cao hơn mục tiêu dài hạn. Biên bản cuộc họp của Ủy ban Thị trường Mở Liên bang (FOMC) cũng cho thấy các nhà hoạch định chính sách còn chia rẽ về lộ trình lãi suất, làm gia tăng bất định trên thị trường tài chính.
+
+Cùng với đó, giá bạc giao ngay trên thị trường thế giới có phiên tăng dựng đứng 8% ngay sau khi Tòa án Tối cao Mỹ bác bỏ thuế đối ứng của Tổng thống Donald Trump. 
+</p>
+<p>Dự báo giá bạc</p>
+<p>Theo các chuyên gia, bạc hiện hưởng lợi kép, bởi vừa là công cụ phòng ngừa rủi ro trong bối cảnh bất ổn, vừa được hỗ trợ bởi nhu cầu công nghiệp. Kim loại này đang dần hình thành nền tảng kỹ thuật ổn định trên mốc 80 USD/ounce, sau giai đoạn biến động mạnh hồi đầu tháng.
+
+Số liệu thống kê cho thấy, chỉ riêng ngành quang điện tiêu thụ tới 196 triệu ounce bạc, tương đương 17% tổng nhu cầu bạc toàn cầu, bên cạnh nhu cầu từ ngành trang sức, điện tử và đầu tư.
+
+Tuy nhiên, khi giá bạc tăng vọt 147% trong năm 2025 và đã chạm mức cao kỷ lục 121,64 USD/ounce vào tháng 1 vừa qua, các nhà sản xuất tấm pin mặt trời đã đẩy nhanh quá trình chuyển sang các vật liệu thay thế như đồng, hiện được giao dịch ở mức 12.823 USD/tấn.
+
+Ông Ben Damiani, Giám đốc Công nghệ của công ty năng lượng tái tạo Cherry Street Energy, ước tính việc chuyển từ công nghệ kim loại hóa dựa trên bạc sang đồng có thể giúp toàn ngành quang điện tiết kiệm khoảng 15 tỷ USD mỗi năm trên toàn cầu, với sản lượng điện mặt trời 500 GW/năm.
+
+Song, theo các chuyên gia, việc thay thế bạc không hề đơn giản, do bạc có độ dẫn điện cao hơn so với đồng.
+
+Theo đánh giá của BMO, bạc vẫn chủ yếu mang tính chất của một hàng hóa công nghiệp. Tuy nhiên, cân bằng cung - cầu vật chất đang có dấu hiệu nới lỏng. Từ đó, bà Helen Amos - Giám đốc điều hành kiêm chuyên gia phân tích hàng hóa tại BMO Equity Research cho rằng thị trường có thể đã qua đỉnh lắp đặt điện mặt trời toàn cầu. Thế nên, BMO tỏ ra khá dè dặt với bạc vào lúc này.</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh cướp 1.jpg">
+                <h2>TikToker “Tuấn ve” bị bắt</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh cướp 2.jpg" class="full-img">
+                <p>Cơ quan công an đã khám xét nơi ở, bắt giữ TikToker “Tuấn ve”.</p>
+<p>Ngày 13-2, Công an tỉnh Thái Nguyên cho biết Phòng Cảnh sát kinh tế (Công an tỉnh Thái Nguyên) vừa triệt phá đường dây nhập lậu xe mô tô phân khối lớn, theo đó bắt giữ Lê Anh Tuấn (tên gọi khác là Tuấn "Ve", một TikToker khá có tiếng). Theo đó, Phòng Cảnh sát kinh tế (Công an tỉnh Thái Nguyên) đã phá Chuyên án 2206H, bóc gỡ đường dây nhập lậu xe mô tô phân khối lớn, hợp thức hóa nguồn gốc xe máy bị cấm nhập vào thị trường Việt Nam.
+</p>
+<p>Bằng các biện pháp nghiệp vụ, Phòng Cảnh sát kinh tế đã phát hiện, làm rõ các đối tượng có liên quan đến đường dây nhập lậu xe mô tô gồm: Lê Anh Tuấn (tên gọi khác là Tuấn "Ve", SN 1981, nơi ở ngõ 45, phố Cự Lộc; tổ 7B, phường Thanh Xuân, Hà Nội) và Đoàn Thế Hải (SN 1992, nơi ở số 18, Nguyễn Khả Trạc, phường Phú Diễn, Hà Nội).
+</p>
+<p>Ngày 6-2, Cơ quan Cảnh sát điều tra (Phòng Cảnh sát kinh tế) đã phối hợp với các đơn vị có liên quan thi hành lệnh bắt bị can để tạm giam, khám xét chỗ ở và nơi làm việc của các đối tượng trên địa bàn TP Hà Nội.
+</p>
+<p>Quá trình khám xét, cơ quan công an đã thu giữ nhiều tài liệu, đồ vật, tài sản khác có dấu hiệu vi phạm pháp luật. Được biết, Lê Anh Tuấn là đối tượng khá nổi tiếng trên mạng xã hội. Tài khoản Tiktok "Tuấn ve 1981" hiện có 234.000 người theo dõi.
+
+Hiện, vụ án đang được Công an tỉnh Thái Nguyên tiếp tục mở rộng, điều tra.</p>
+            </div>
+        </article>
+         <article class="news-card" data-category="doi-song">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh cầu thủ.jpg">
+                <h2>Man City xuất sắc hạ Newcastle: "Ngọc quý" O Reilly & Pep Guardiola nói gì?</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Đời sống</span>
+                <img src="ảnh cầu thủ 2.jpg" class="full-img">
+                <p>Man City xuất sắc hạ Newcastle 2-1 trên sân Etihad nhờ vào cú đúp của sao trẻ Nico O'Reilly. Sau trận, HLV Pep Guardiola nói về cuộc đua vô địch Ngoại hạng Anh. HLV Guardiola nói về cuộc đua vô địch
+
+Pep Guardiola tỏ ra vô cùng phấn khích sau khi hạ Newcastle 2-1. Nhà cầm quân người Tây Ban Nha chia sẻ: “Chiến thắng quá lớn, đội bóng của tôi thật phi thường! Newcastle rất mạnh về thể lực và sở hữu tốc độ đáng gờm phía sau hàng thủ. Bởi thế, trận đấu cực kỳ khó khăn, nhưng toàn đội đã chơi không thể tin nổi". Về triển vọng cuộc đua vô địch, Pep nói tiếp: “Cứ đi từng bước một. 70% cầu thủ của chúng tôi chưa từng trải qua tình huống như thế này, còn tôi thì không trực tiếp thi đấu. Vì vậy, toàn đội phải chấp nhận thực tế này. Chúng tôi hiểu, và các cầu thủ cũng hiểu, rằng từ nay đến hết mùa giải, mỗi trận đấu đều sẽ căng thẳng như vậy".
+
+HLV người Tây Ban Nha nói tiếp: “Đặc biệt là trên sân nhà. Còn năm trận sân nhà nữa, và hôm nay chúng tôi có bầu không khí cổ vũ tốt nhất trong cả mùa giải. Mọi thứ thật không thể tin nổi! Tôi thực sự tự hào khi được làm HLV của tập thể này và của những CĐV tuyệt vời ấy”.
+
+Sao trẻ Nico O Reilly tự hào</p>
+
+<p>Không có gì ngạc nhiên khi Nico O Reilly với cú đúp bàn thắng, được trao giải Cầu thủ xuất sắc nhất trận. Ngọc quý của "Man xanh" chia sẻ: “Đêm nay tôi hạnh phúc vỡ òa. Chiến thắng là quan trọng nhất, chúng tôi cần rút ngắn khoảng cách và tạo áp lực nhiều nhất có thể, nhưng cá nhân tôi rất vui khi ghi được hai bàn thắng". O’Reilly nói thêm: “Vô địch Ngoại hạng Anh là ước mơ của tôi. Phía trước vẫn còn rất nhiều trận. Vì vậy, toàn đội phải tiếp cận từng trận một, tận hưởng từng khoảnh khắc và sống trọn với nó.
+
+Man City luôn tin rằng mình có thể giành chiến thắng. Cả đội có một tuần nghỉ nên đã chuẩn bị rất kỹ. Giờ thì chỉ cần tiếp tục tiến lên!".</p>
+            </div>
+        </article>
+        <article class="news-card" data-category="so-hoa">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh game.png">
+                <h2>Cấu trúc lạ trong lòng Trái Đất và liên hệ bí ẩn với sự sống</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Số hóa</span>
+                <img src="ảnh game.png" class="full-img">
+                <p>Các nhà khoa học đã đưa ra một lời giải thích mới về những cấu trúc dị thường và khổng lồ ẩn dưới đáy lớp phủ của Trái Đất.
+Trái Đất của chúng ta được tạo thành bởi nhiều lớp, từ ngoài vào gồm có lớp vỏ, lớp phủ nông, lớp phủ sâu, lõi ngoài và lõi trong. Trong những năm gần đây, các nhà khoa học đã phát hiện ra rằng ở dưới đáy của lớp phủ sâu, ngay ranh giới với lõi, có những khối vật chất lạc lõng.
+</p>
+<p>Một nghiên cứu vừa được công bố trên tạp chí Nature Geoscience, dẫn đầu bởi nhà địa động lực học Yoshinori Miyazaki từ ĐH Rutgers (Mỹ), đã tìm hiểu hai loại cấu trúc dị thường như vậy. Đó là các vùng vận tốc cắt thấp lớn (LLSVP) và vùng vận tốc cực thấp (ULVZ), nằm ở độ sâu khoảng 2.900 km dưới bề mặt hành tinh, được phát hiện bởi chúng làm sóng địa chấn chậm lại khi cắt qua.
+</p>
+<p>LLSVP gồm 2 khối nóng, đặc, to như lục địa, ẩn mình bên dưới châu Phi và Thái Bình Dương. ULVZ là những vùng nhỏ hơn, mỏng và nóng chảy, bám vào lõi như những vũng dung nham.
+</p>
+<p>Kết hợp các phương pháp phân tích dữ liệu địa chấn, phân tích vật lý khoáng vật và mô hình hóa địa động lực, nhóm tác giả đã ủng hộ giả thuyết "rò rỉ từ lõi" khi xét đến nguồn gốc của các cấu trúc dị thường này.
+</p>
+<p>Trước đây, người ta tin rằng Trái Đất sơ khai được bao phủ bởi đại dương magma nóng chảy, khi nguội đi sẽ phân lớp rõ rệt. Nhưng các cấu trúc nói trên đã đảo lộn giả thuyết đó.
+<p>
+<p>Nghiên cứu mới chỉ ra rằng các nguyên tố như silic và magie đã rò rỉ từ lõi vào lớp phủ trong hàng tỉ năm.
+</p>
+<p>Nhưng chúng không được pha trộn đồng đều và ngăn cản việc phân lớp đồng nhất của lớp phủ, tạo nên các khối bất thường đọng dưới đáy lớp phủ, giống như việc bạn khuấy chưa kỹ một chiếc tô chứa nhiều loại hỗn hợp sệt khác nhau.
+
+Quan trọng hơn, các khối vật chất lạ này chứng minh sự tương tác giữa lõi và lớp phủ là khá lớn.</p>
+
+<p>Đối với một hành tinh, tương tác giữa các lớp ảnh hưởng đáng kể đến quá trình nguội đi của nó, diễn biến hoạt động núi lửa và thậm chí cả sự tiến hóa của khí quyển. Những yếu tố này lại trực tiếp ảnh hưởng đến khả năng sinh ra và duy trì sự sống.
+
+Vì vậy, các cấu trúc bí ẩn trong lòng Trái Đất gián tiếp giải thích một phần lý do Trái Đất có sự sống, trong khi 2 hành tinh thuộc "vùng sự sống" của hệ Mặt Trời khác là Sao Kim và Sao Hỏa thì không.</p>
+            </div>
+        </article>
+        
+        <article class="news-card" data-category="tin-nong">
+            <div class="card-header" onclick="toggleNews(this)">
+                <img src="ảnh xe 1.jpg">
+                <h2>Bộ Công an cung cấp đặc điểm nhận dạng 2 kẻ cướp ngân hàng ở Gia Lai</h2>
+                <span>▼</span>
+            </div>
+            <div class="card-content">
+                <span class="badge">Tin nóng</span>
+                <img src="ảnh xe 2.jpg" class="full-img">
+                <p>Theo Bộ Công an, 2 nghi phạm cướp ngân hàng ở Gia Lai là nam giới từ 18 đến 40 tuổi, một người nói giọng miền Nam, người còn lại nói giọng miền Trung.
+Ngày 27/1, Bộ Công an phát động, kêu gọi người dân cung cấp thông tin liên quan vụ cướp ngân hàng tại Gia Lai.
+
+Đặc điểm nhận dạng của 2 đối tượng như sau: Nam giới từ 18 đến 40 tuổi, 1 người cao khoảng 1,65m, nói giọng miền Nam; người còn lại cao khoảng 1,68m, nói giọng miền Trung.
+
+ Khoảng 16h ngày 19/1, 2 người trên mang theo một túi xách màu xanh vào khu vực quầy giao dịch của Phòng Giao dịch Trà Bá - Ngân hàng TMCP Vietcombank Chi nhánh Gia Lai, địa chỉ 133 Trường Chinh, phường Hội Phú, tỉnh Gia Lai.
+
+Cả hai dùng vật giống súng ngắn, khống chế các nhân viên giao dịch làm cho các nhân viên ngân hàng hoảng sợ bỏ chạy. Sau đó, hai tên này vào quầy giao dịch lấy khoảng 1,8 tỷ đồng rồi ra xe tẩu thoát về hướng ngã ba Hàm Rồng.
+
+Sáng 25/1, tại một mương cạn dùng để dẫn nước chữa cháy trong khu vực đồi thông thuộc khu công nghiệp Diên Phú, cách hiện trường xảy ra vụ cướp khoảng 5km về hướng Tây Nam, cơ quan công an phát hiện chiếc xe Exciter, màu vàng, đen, biển số giả 77G1-313.12.
+
+Đây là chiếc xe hai tên cướp sử dụng gây án được chôn trong một cái hố dưới mương. Chiếc xe dưới hố mương nằm đổ nghiêng bên trái, đầu xe quay về phía Bắc. Để che chiếc hố, các đối tượng sử dụng tấm ván bằng gỗ phủ lên trên, rồi phủ một lớp đất để ngụy trang.
+
+Mở rộng hiện trường khoảng 4,7km về hướng Tây Nam, cơ quan công an phát hiện một số dấu vết bị than hóa và một số cây gỗ bị đốt cháy một phần.
+
+Theo Bộ Công an, người dân nếu có thông tin liên quan đến người, phương tiện và vật dụng liên quan vụ án cần kịp thời thông báo qua số điện thoại 113; Thượng tá Nguyễn Ngọc Lâm - Trưởng phòng Cảnh sát hình sự Công an tỉnh Gia Lai - qua số điện thoại: 0913.445.996 hoặc Công an xã, phường gần nhất.
+
+Cơ quan công an bảo đảm thông tin cung cấp sẽ được giữ kín tuyệt đối, có hình thức động viên, khen thưởng cho người cung cấp thông tin giá trị, đồng thời nghiêm cấm hành vi bao che, tiếp tay cho tội phạm.</p>
+            </div>
+        </article>
+
+    </div>
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>FOREST NEWS</h4>
+                <p>Tòa soạn báo điện tử hàng đầu về lĩnh vực tài chính, công nghệ và đời sống xanh tại Việt Nam.</p>
+            </div>
+            <div class="footer-col">
+                <h4>LIÊN HỆ</h4>
+                <p>📍 Địa chỉ: 123 Đường Rừng Xanh, Quận 1, TP.HCM</p>
+                <p>📞 Hotline: 1900 6789</p>
+                <p>📧 Email: toasoan@forestnews.vn</p>
+            </div>
+            <div class="footer-col">
+                <h4>GIẤY PHÉP</h4>
+                <p>Số 456/GP-BTTTT cấp ngày 15/05/2024.</p>
+                <p>Chịu trách nhiệm nội dung: Trần Văn B.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2024 Forest News. Bản quyền thuộc về Bài Tập Web Cao Cấp.
+        </div>
+    </footer>
+
+    <script>
+        // 1. Đồng hồ & Nhảy số giá Vàng/Bạc (Giả lập thực tế)
+        function updateFinance() {
+            // Cập nhật đồng hồ
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+            
+            // Giả lập giá nhảy (Tăng/giảm nhẹ)
+            const gold = (82 + Math.random() * 1).toFixed(2);
+            const silver = (28 + Math.random() * 0.5).toFixed(2);
+            
+            document.getElementById('gold-val').innerText = gold;
+            document.getElementById('silver-val').innerText = silver;
+        }
+
+        async function fetchBTC() {
+            try {
+                const pct = data.priceChangePercent;
+                document.getElementById('btc-pct').innerText = (pct >= 0 ? '▲ ' : '▼ ') + pct + '%';
+                document.getElementById('btc-pct').style.color = pct >= 0 ? 'green' : 'red';
+            } catch(e) {}
+        }
+
+        setInterval(updateFinance, 3000);
+        fetchBTC(); updateFinance();
+
+        // 2. Chức năng Thu gọn / Mở rộng (Accordion)
+        function toggleNews(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('span');
+            content.classList.toggle('open');
+            icon.innerText = content.classList.contains('open') ? '▲' : '▼';
+        }
+
+        // 3. Chức năng Phân loại (Filter)
+        function filterNews(category) {
+            // Active menu
+            const links = document.querySelectorAll('.main-menu a');
+            links.forEach(l => l.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Lọc
+            const cards = document.querySelectorAll('.news-card');
+            cards.forEach(card => {
+                card.querySelector('.card-content').classList.remove('open');
+                card.querySelector('span').innerText = '▼';
+
+                if (category === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    card.getAttribute('data-category') === category 
+                        ? card.style.display = 'block' 
+                        : card.style.display = 'none';
+                }
+            });
+            window.scrollTo({ top: 200, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
+
